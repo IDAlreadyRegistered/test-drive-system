@@ -5,7 +5,7 @@ description: 为本项目 Java 预约状态机、时间窗口、容量和用例�
 
 # 预约系统单测与验证
 
-这是根据项目 Spec/架构补充的本地技能，不是阿里巴巴官方 Skill。先读取根目录 AGENTS.md、specs/001-test-drive/spec.md 和当前测试配置，再决定验证层次。
+本项目专用测试技能。先读取根目录 AGENTS.md、specs/001-test-drive/spec.md 和测试配置，再决定验证层次。
 
 ## 1. 选择层次
 

@@ -25,4 +25,4 @@ description: 在本项目编写、修改或审核 Java、Spring、MyBatis 与 SQ
 
 ## 来源与适配
 
-官方参考：[Alibaba Java Coding Guidelines](https://github.com/alibaba/Alibaba-Java-Coding-Guidelines/tree/9ba11055f980d74be520bccdc86b17fc255fc30d) 与 [P3C](https://github.com/alibaba/p3c/tree/6c59c8c36ecd8722c712d5685b8c3822c1c8b030)。本文是本项目整理的检查流程，不是手册全文或官方 Skill；不继承旧手册中与本项目架构不同的 SOA 分层/接口模板。具体来源和本地技能快照见根目录 docs/skills.md。
+官方参考：[Alibaba Java Coding Guidelines](https://github.com/alibaba/Alibaba-Java-Coding-Guidelines/tree/9ba11055f980d74be520bccdc86b17fc255fc30d) 与 [P3C](https://github.com/alibaba/p3c/tree/6c59c8c36ecd8722c712d5685b8c3822c1c8b030)。本文为项目专用检查流程，分层与契约遵循根AGENTS和项目架构。技能用途及来源见根目录docs/skills.md。
