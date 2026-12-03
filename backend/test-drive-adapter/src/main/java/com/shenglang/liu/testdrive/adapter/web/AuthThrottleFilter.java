@@ -35,6 +35,7 @@ public class AuthThrottleFilter extends OncePerRequestFilter {
     }
 
     /** 仅对注册/登录POST按直连IP节流，超限输出429，其余请求继续过滤链。 */
+    @Override
     protected void doFilterInternal(
             HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {

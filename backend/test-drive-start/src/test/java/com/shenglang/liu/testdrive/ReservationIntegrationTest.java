@@ -37,16 +37,19 @@ class ReservationIntegrationTest {
         final AtomicReference<Instant> now = new AtomicReference<>(NOW);
 
         /** 固定测试时钟的默认时区为UTC。 */
+        @Override
         public ZoneId getZone() {
             return ZoneOffset.UTC;
         }
 
         /** 返回指定时区下当前测试时刻的固定视图。 */
+        @Override
         public Clock withZone(ZoneId zone) {
             return Clock.fixed(instant(), zone);
         }
 
         /** 读取可控的当前测试时刻，不依赖系统时间。 */
+        @Override
         public Instant instant() {
             return now.get();
         }
