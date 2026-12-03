@@ -1,12 +1,12 @@
 # 4S 店预约试驾系统架构设计
 
-版本：v1.0（待实现设计）  
-日期：2026-12-03  
+版本：v1.1（P0实现基线）
+日期：2026-12-03
 需求基线：[需求说明书](requirements.md)
 
 ## 1. 设计依据与取舍
 
-本方案采用前后端分离、模块化单体和六模块 COLA。目标由一个 Java 进程、一个 MySQL 数据库完成核心事务，Vue 应用分别提供客户与管理界面。当前已完成六模块、Vue布局及skeleton连通性验证；业务、迁移和性能目标仍待实现，实际结果见[验证记录](verification.md)。
+本方案采用前后端分离、模块化单体和六模块 COLA。一个 Java 进程、一个 MySQL 数据库完成核心事务，Vue 应用分别提供客户与管理界面。P0业务、迁移、真实MySQL验证和浏览器闭环已实现，实际结果及采样条件见[验证记录](verification.md)。
 
 ### 1.1 参考仓库的核实结果
 
@@ -34,7 +34,7 @@
 | 数据库 | MySQL 8.0.16+，InnoDB，utf8mb4 | 事务、唯一约束、行锁及检查约束 |
 | 迁移 | Flyway，包含 MySQL 支持模块 | 版本化建表，不依赖手工修改数据库 |
 | 测试 | JUnit 5、Spring Boot Test；MySQL 集成测试 | 真实验证唯一键、锁和回滚；不使用 H2 证明 MySQL 并发行为 |
-| 前端验证 | 类型检查、构建；少量 Playwright 核心流程 | 覆盖真实跨端流程，避免仅验证组件内部实现 |
+| 前端验证 | 类型检查、构建；真实浏览器核心流程 | 覆盖真实跨端流程，避免仅验证组件内部实现 |
 
 Vue、组件库、MyBatis-Plus、Flyway 等补丁版本在搭建工程时核对 Java 21 / Boot 3.5.4 兼容性并锁定；本设计未宣称这些版本是最新版本。普通请求直接用 fetch 封装，暂不引入额外状态管理库，身份状态采用简单 composable。
 
@@ -54,7 +54,7 @@ flowchart LR
 
 ```text
 test-drive-system/
-├─ README.md                         # 后续补启动、演示和真实验证记录
+├─ README.md                         # 启动、演示与验证入口
 ├─ AGENTS.md                         # 本项目协作规则
 ├─ .agents/skills/                   # 开发、DDD、审核与单测技能快照
 ├─ .opencodereview/rule.json          # 项目审核规则
@@ -97,13 +97,13 @@ flowchart TD
 | 模块 | 典型内容 | 禁止事项 |
 | --- | --- | --- |
 | client | CreateReservationRequest、ReservationResponse、PageResponse、ErrorResponse、服务契约（确有需要时） | 不引用 domain/DO，不返回 ORM 实体 |
-| adapter | ReservationController、AdminReservationController、GlobalExceptionHandler、Security 配置、定时任务入口 | 不调用 Mapper，不处理容量与状态转换规则 |
-| app | ReservationApplicationService、SlotApplicationService、查询用例、命令/结果对象、事务和权限编排 | 不依赖 infrastructure，不写数据库 SQL |
+| adapter | ReservationController、AdminController、GlobalExceptionHandler、Security 配置、定时任务入口 | 不调用 Mapper，不处理容量与状态转换规则 |
+| app | ReservationApplicationService、CatalogApplicationService、AccountApplicationService、命令/响应契约、事务和权限编排 | 不依赖 infrastructure，不写数据库 SQL |
 | domain | Reservation、TestDriveSlot、TimeRange、领域异常、Repository/QueryPort | 不依赖 Spring、Servlet、MyBatis、client 或数据库类型 |
 | infrastructure | Repository 实现、Mapper、DO、SQL、Session JDBC 装配、密码与安全身份适配 | 不决定预约状态是否合法 |
 | start | Spring Boot 主类、配置、迁移资源、最终装配、集成测试 | 不承载业务编排 |
 
-DTO → app Command → domain；domain/app Result → DTO；DO ↔ domain 转换仅在 infrastructure 内部。adapter 的结果映射不得要求导入 domain 类型。简单查询通过 domain 的专用 QueryPort 返回不可变业务投影，再由 app/adapter 转响应，不强行加载聚合或新增 Maven 模块。
+请求DTO → app命令（确有独立输入时）→ domain；app将领域结果映射为client响应DTO，adapter直接返回契约。无需为相同字段再造一套app结果。DO ↔ domain仅在infrastructure内部转换，adapter不导入domain。简单查询通过领域仓储端口返回不可变业务投影，再由app转响应，不强行加载聚合。
 
 app 使用 Spring 事务能力组织本地事务，domain 保持纯 Java。Security 配置在 adapter，infrastructure 可提供实现标准 Spring Security 接口的身份查询适配器，由 start 装配；双方没有业务 Maven 依赖。领域时间以显式 now 参数传入，app 注入 Clock，方便边界时间测试。
 
@@ -119,15 +119,15 @@ P0 的时段与预约共同构成预约业务边界，不人为拆成微服务�
 
 | 模型 | 关键数据/行为 | 不变量 |
 | --- | --- | --- |
-| Reservation 聚合根 | userId、slotId、门店/车型/时间快照、联系人、status；confirm/cancel/reject/expire/complete/markNoShow | 只允许需求状态机中的转换；归属与预约资源创建后不可变 |
-| TestDriveSlot 聚合根 | dealerModelId、TimeRange、capacity、allocatedCount、开放标记；allocate/release/changeCapacity/close | `0 ≤ allocatedCount ≤ capacity`；资源和时间不可修改 |
-| TimeRange 值对象 | startAt、endAt；overlaps、hasStarted | 开始早于结束，半开区间比较 |
-| BookingPolicy 领域策略 | 预约窗口、提前量、用户时间冲突判断 | 使用可信 now 和已锁定资源，不自行查库或取系统时间 |
+| Reservation 聚合根 | userId、slotId、status、TimeRange；transition/effectiveStatus；Details投影保存门店/车型/联系人快照 | 只允许需求状态机中的转换；归属与预约资源创建后不可变 |
+| TestDriveSlot 聚合根 | offeringId、TimeRange、capacity、allocatedCount、开放标记；allocate/release/change | `0 ≤ allocatedCount ≤ capacity`；资源和时间不可修改 |
+| TimeRange 值对象 | start、end；overlaps | 开始早于结束，半开区间比较 |
+| BookingPolicy 领域策略 | 预约窗口、提前量、时段合法性 | 使用可信 now；撞期由仓储查询、TimeRange及客户行锁共同保障 |
 | ReservationHistory | 原/新状态、actor、reason、occurredAt | 与状态变更同事务追加，不可修改 |
 
 Reservation 决定是否允许转换，app 根据成功转换组织名额变动和历史写入。重复同状态动作在 app 识别后直接返回已有结果，不再次调用 release。Repository 通过业务命名暴露读取/加锁/保存，不能把 MyBatis Wrapper 或通用 Mapper 传入 app。
 
-建议端口：ReservationRepository、SlotRepository、DealerModelRepository、AccountRepository、ReservationQueryPort、DealerQueryPort、PasswordHasher。为少量真实差异保留接口，不先建设 BaseRepository、通用执行器或插件扩展点。
+实际端口：ReservationRepository、CatalogRepository、AccountRepository、PasswordHasher。catalog合并门店/车型/时段的相关访问，普通查询使用不可变投影；没有机械拆出逐实体Repository、BaseRepository或通用扩展框架。
 
 ## 4. 数据模型
 
@@ -168,7 +168,7 @@ Reservation 决定是否允许转换，app 根据成功转换组织名额变动�
 
 客户行锁串行化该客户的预约创建与状态修改，防止同时在两个不同 slot 绕过撞期检查。dealer_model 行锁让下架与预约提交明确排序，也串行化本车型时段编辑；此粒度适合演示负载，测出瓶颈再缩小锁范围。slot 行锁处理最后一个名额和容量修改，不采用 JVM synchronized 保障数据库一致性。
 
-事务隔离级别拟用 READ_COMMITTED：取得客户锁后查询重叠的 PENDING/CONFIRMED，必须看到前一事务已提交记录。禁止事务开始前查出结果后直接据此创建。
+事务隔离级别为 READ_COMMITTED：取得客户锁后查询重叠的 PENDING/CONFIRMED，必须看到前一事务已提交记录。禁止事务开始前查出结果后直接据此创建。门店资料编辑单独锁dealer；上下架先确保关系存在并锁dealer_model后读取审计before值，再更新与保存审计。
 
 ### 5.2 创建预约流程
 
@@ -211,13 +211,13 @@ sequenceDiagram
 
 adapter 中每分钟触发一次调度入口，调用 app 分批扫描 `PENDING AND start_at <= now`，每批最多 100 条，每条独立事务并按统一顺序加锁后复查。服务启动时执行同样的补扫描，不假设上次进程正常退出。
 
-用户查询、管理员操作和概览查询遇到到期 PENDING 时，调用同一个过期用例完成相关记录的补处理，再读取展示结果；查询补处理只面向当前账户/门店和有界页，不能借查询无限扫描全库。过滤、分页计数和概览统一以有效状态判断：`PENDING 且 start_at <= now` 视为 EXPIRED，不能因补处理批次未覆盖而仍计入待处理。confirm 与 expire 并发由状态、锁和当前时刻共同裁定。任务失败保留 PENDING 并记录错误，下次重试；不得先落库标 EXPIRED 再异步释放。
+列表/详情与管理员操作遇到到期PENDING时，调用同一过期用例完成相关记录补处理，再读取结果；查询补处理限于当前账户/门店的有界页。概览只按有效状态聚合，不借查询扫描全库：`PENDING 且 start_at <= now` 视为EXPIRED，不计入待处理。confirm与expire并发由锁与当前时刻裁定。任务失败保留PENDING并记录错误，下次重试；状态与释放同事务。对已到期待确认预约的操作先提交EXPIRED/释放，再由HTTP层返回409，避免抛错导致释放回滚。
 
 NO_SHOW 由门店显式操作，不自动推断客户未到店。过期任务重复运行、多实例同时扫描均通过行锁与终态检查防止重复释放；第一版仍按单应用实例部署，会话和预约一致性不依赖内存锁。
 
 ## 6. HTTP 契约
 
-前缀统一 `/api/v1`，JSON 使用 camelCase。成功直接返回类型化响应；分页为 `{items,page,size,total}`，page 从 1 开始。接口文档/OpenAPI 在实现时根据最终 DTO 生成或维护，以下为实施基线。
+前缀统一 `/api/v1`，JSON 使用 camelCase。成功直接返回类型化响应；分页为 `{items,page,size,total}`，page从1开始。最终协议见[HTTP契约](api.md)。登录为application/x-www-form-urlencoded，其余写请求使用JSON；登录/退出之后重取CSRF。
 
 | 方法 | 路径 | 权限/用途 |
 | --- | --- | --- |
@@ -264,6 +264,7 @@ NO_SHOW 由门店显式操作，不自动推断客户未到店。过期任务重
 | 403 | FORBIDDEN、CSRF_INVALID | 提示权限或刷新安全令牌 |
 | 404 | RESOURCE_NOT_FOUND | 不暴露归属信息 |
 | 409 | SLOT_FULL、SLOT_UNAVAILABLE、BOOKING_WINDOW_CLOSED、USER_TIME_CONFLICT、INVALID_STATUS、IDEMPOTENCY_CONFLICT、CAPACITY_BELOW_ALLOCATED | 展示具体提示并刷新相关数据 |
+| 429 | RATE_LIMITED | 认证请求达到单实例直连IP节流上限，稍后重试 |
 | 503 | SERVICE_BUSY | 提示稍后重试，沿用请求号 |
 | 500 | INTERNAL_ERROR | 通用失败提示并显示 requestId |
 
@@ -274,7 +275,7 @@ NO_SHOW 由门店显式操作，不自动推断客户未到店。过期任务重
 - 注册 DTO 不包含可设置角色/门店的字段。管理员由迁移后的演示初始化建立；密码由本地环境变量提供并在初始化时编码，不提交明文固定密码。
 - app 校验角色及目标归属；所有管理查询的 SQL 强制附加可信 dealerId，客户查询附加可信 userId。具体资源不存在/越权统一 404，角色不符返回 403。
 - 对认证失败提供一致提示，不泄漏密码散列或数据库异常。登录入口增加单实例有界节流；公网部署再由可信入口补充限流，不为此预先引入 Redis。
-- 演示数据使用虚构联系人和本地静态车型配图，不调用未配置的短信或外部图片服务。生产隐私保留/删除策略需要另定，P0 不假定已满足真实运营合规要求。
+- 演示数据使用虚构联系人和车型文案，未使用外部图片服务或短信。生产隐私保留/删除策略需要另定，P0不假定已满足真实运营合规要求。
 - 状态历史与业务变更共事务；资源修改记录操作者、对象 ID、前后非敏感字段及 requestId，审计保存失败则业务回滚。日志不打印请求体和完整手机号。
 
 ## 8. 前端结构
@@ -287,7 +288,7 @@ frontend/src/
 ├─ views/customer/     # 门店、预约确认、我的预约
 ├─ views/admin/        # 工作台、预约列表、门店资源
 ├─ composables/        # 当前身份、请求状态等少量共享能力
-├─ components/         # 时段选择、状态标签、空态
+├─ components/         # 按实际复用需要增加；当前表单/状态展示在页面内
 └─ types/              # 前后端契约类型
 ```
 
@@ -295,15 +296,15 @@ frontend/src/
 
 ## 9. 配置、启动与交付设计
 
-配置采用 `application.yml`、`application-dev.yml`、`application-test.yml`、`application-prod.yml`。业务规则通过 `BookingProperties` 集中定义，当前基线为时区 Asia/Shanghai、预约窗口 14 天、提前量 30 分钟、时长 60 分钟、未到店宽限 15 分钟。
+配置采用 `application.yml`、`application-dev.yml`、`application-test.yml`、`application-prod.yml`。P0不做运行时业务配置：BookingPolicy集中定义Asia/Shanghai、14天窗口、30分钟提前量与整点60分钟；Reservation定义未到店15分钟宽限。修改规则需同步领域测试、需求和前端提示，不引入尚无用途的BookingProperties。
 
 必需环境变量包括数据库地址/账户/密码，演示初始化开关及管理员密码。`.env.example` 只放变量名和无敏感占位值；prod 禁止演示初始化，没有必要配置应拒绝启动。
 
 Flyway：`V1__core_schema.sql` 管理业务表和 Session 表；后续迁移只追加；演示账号/相对当前日期的排班由 dev 专用幂等初始化器生成，避免写死日期后演示失效。初始化器不得重置已有预约、密码或名额，prod 不装配。普通账号注册不依赖短信服务。
 
-预期本地步骤：启动 MySQL → 注入本地配置 → 后端迁移/初始化并启动 → 前端安装锁定依赖并启动 → 使用 README 中的演示账户流程验证。最终 README 需要写入实际运行过的命令与结果；当前不虚构尚未存在的脚本入口。构建打包需同时覆盖后端 start 汇总模块和 Vue 产物。
+本地步骤：启动MySQL → 注入本地配置 → 后端迁移/初始化并启动 → 前端安装锁定依赖并启动 → 按[README](../README.md)演示。scripts提供独立本地MySQL初始化、后端/前端汇总验证、排除凭据及缓存的源码打包，实际结果见验证记录。
 
-骨架阶段额外提供显式的`skeleton` Profile，仅排除数据源、Flyway、JDBC Session与自动生成用户配置，供启动/HTTP装配验证；Security仍默认拒绝未开放入口。该Profile不加载dev/test数据源、不证明数据库可用，不替代后续真实MySQL验收。默认Profile仍为dev，T004完成前使用README的显式skeleton启动命令。
+保留显式skeleton Profile，仅用于无数据库的装配验证，Security默认拒绝未开放入口；不能替代真实MySQL验收。默认Profile为dev，业务启动需要数据库配置，自动生成用户配置始终排除。
 
 部署采用反向代理托管前端静态文件并将 `/api` 转发到 Java；数据库单独持久化。健康检查只公开必要存活/就绪信息，不向外暴露配置与环境变量。应用错误带 requestId，成功请求不刷冗余 info 日志。
 

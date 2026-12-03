@@ -1,4 +1,6 @@
 # 仅验证工程启动与HTTP装配，不接数据库，也不替代后续MySQL测试。
+app:
+  stage: skeleton
 spring:
   autoconfigure:
     exclude:

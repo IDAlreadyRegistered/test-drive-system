@@ -1,4 +1,4 @@
-# 为后续隔离MySQL集成测试预留；当前装配测试只使用skeleton。
+# 集成测试必须显式指定隔离测试库；skeleton装配测试不连接数据库。
 spring:
   datasource:
     url: ${APP_TEST_DATABASE_URL}

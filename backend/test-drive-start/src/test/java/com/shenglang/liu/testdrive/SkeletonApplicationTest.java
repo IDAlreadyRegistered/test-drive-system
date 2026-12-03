@@ -16,9 +16,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("skeleton")
 class SkeletonApplicationTest {
-    @Autowired
-    private MockMvc mvc;
+    /** Spring HTTP测试入口，实际经过Controller和安全过滤链。 */
+    @Autowired private MockMvc mvc;
 
+    /** 验证Controller与应用服务真实装配并返回骨架阶段。 */
     @Test
     void systemInfoConnectsControllerAndApplicationService() throws Exception {
         mvc.perform(get("/api/v1/system/info"))
@@ -27,12 +28,13 @@ class SkeletonApplicationTest {
                 .andExpect(jsonPath("$.stage").value("skeleton"));
     }
 
+    /** 验证骨架模式没有临时放行管理端点。 */
     @Test
     void unfinishedAdminEndpointsAreNotPublic() throws Exception {
-        mvc.perform(get("/api/v1/admin/reservations"))
-                .andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/admin/reservations")).andExpect(status().isUnauthorized());
     }
 
+    /** 验证公开健康响应仅有状态，不包含内部配置详情。 */
     @Test
     void healthDoesNotExposeDetails() throws Exception {
         mvc.perform(get("/actuator/health"))

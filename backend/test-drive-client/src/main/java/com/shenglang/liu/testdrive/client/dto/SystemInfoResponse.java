@@ -1,5 +1,9 @@
 package com.shenglang.liu.testdrive.client.dto;
 
-/** 骨架连通性响应；不表示预约业务已实现。 */
-public record SystemInfoResponse(String application, String stage) {
-}
+/**
+ * 连通性HTTP响应。
+ *
+ * @param application 服务标识。
+ * @param stage 当前能力阶段。
+ */
+public record SystemInfoResponse(String application, String stage) {}

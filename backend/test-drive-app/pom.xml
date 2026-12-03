@@ -9,5 +9,6 @@
         <dependency><groupId>com.shenglang.liu</groupId><artifactId>test-drive-domain</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.springframework</groupId><artifactId>spring-context</artifactId></dependency>
         <dependency><groupId>org.springframework</groupId><artifactId>spring-tx</artifactId></dependency>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-autoconfigure</artifactId></dependency>
     </dependencies>
 </project>

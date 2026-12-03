@@ -1,4 +1,4 @@
-# T004完成迁移后再以dev启动；凭据没有内置默认值。
+# 开发模式使用独立数据库；凭据没有内置默认值。
 spring:
   datasource:
     url: ${APP_DATABASE_URL}

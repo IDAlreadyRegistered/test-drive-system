@@ -27,3 +27,9 @@ management:
   endpoint:
     health:
       show-details: never
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    arg-name-based-constructor-auto-mapping: true
+  global-config:
+    banner: false

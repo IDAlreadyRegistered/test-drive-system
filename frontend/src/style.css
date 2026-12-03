@@ -1,38 +1,394 @@
 :root {
-  font-family: Inter, "Microsoft YaHei", sans-serif;
+  font-family: Inter, 'Microsoft YaHei', sans-serif;
   color: #152c47;
   background: #f7f8fa;
   font-synthesis: none;
   --el-color-primary: #245fba;
 }
-* { box-sizing: border-box; }
-body { margin: 0; }
-a { color: inherit; text-decoration: none; }
-a:focus-visible { outline: 2px solid #245fba; outline-offset: 6px; }
-.site-header { display: flex; justify-content: space-between; align-items: center; padding: 28px 7%; background: #fff; border-bottom: 1px solid #e6eaf0; }
-.brand { font-weight: 800; letter-spacing: 2px; }
-.brand span { margin-left: 18px; font-weight: 400; letter-spacing: 0; }
-nav { font-size: 14px; }
-.hero { padding: 80px 7%; background: linear-gradient(115deg, #edf3fa, #fff); }
-.eyebrow { color: #52749b; letter-spacing: 3px; font-size: 12px; font-weight: 700; }
-h1 { margin: 22px 0; font-size: clamp(36px, 5vw, 66px); line-height: 1.3; letter-spacing: -1px; }
-.lead { color: #5a6d82; line-height: 1.9; margin-bottom: 30px; }
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; padding: 48px 7%; }
-.steps article { padding: 24px; background: #fff; border: 1px solid #e6eaf0; border-radius: 12px; }
-.steps article > span { font-size: 28px; color: #6786ac; }
-h2 { font-size: 20px; }
-.steps p, .admin-panel p { color: #5a6d82; font-size: 14px; line-height: 1.8; }
-.service-status { display: flex; align-items: center; gap: 8px; margin-top: 28px; font-size: 13px; color: #5a6d82; }
-.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #a2adba; }
-.status-dot.connected { background: #21815c; }
-.status-dot.unavailable { background: #c47a35; }
-.admin-main { max-width: 1100px; margin: auto; padding: 45px 24px; }
-.admin-title { font-size: 34px; }
-.admin-panel { margin-top: 24px; padding: 28px; background: #fff; border: 1px solid #e6eaf0; border-radius: 12px; }
-footer { padding: 28px 7%; font-size: 12px; color: #77869a; }
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a:focus-visible {
+  outline: 2px solid #245fba;
+  outline-offset: 6px;
+}
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 28px 7%;
+  background: #fff;
+  border-bottom: 1px solid #e6eaf0;
+}
+.brand {
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+.brand span {
+  margin-left: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+nav {
+  font-size: 14px;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+.hero {
+  padding: 80px 7%;
+  background: linear-gradient(115deg, #edf3fa, #fff);
+}
+.eyebrow {
+  color: #52749b;
+  letter-spacing: 3px;
+  font-size: 12px;
+  font-weight: 700;
+}
+h1 {
+  margin: 22px 0;
+  font-size: clamp(36px, 5vw, 66px);
+  line-height: 1.3;
+  letter-spacing: -1px;
+}
+.lead {
+  color: #5a6d82;
+  line-height: 1.9;
+  margin-bottom: 30px;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  padding: 48px 7%;
+}
+.steps article {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e6eaf0;
+  border-radius: 12px;
+}
+.steps article > span {
+  font-size: 28px;
+  color: #6786ac;
+}
+h2 {
+  font-size: 20px;
+}
+.steps p,
+.admin-panel p {
+  color: #5a6d82;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.admin-main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 45px 24px;
+}
+.admin-title {
+  font-size: 34px;
+}
+.admin-panel {
+  margin-top: 24px;
+  padding: 28px;
+  background: #fff;
+  border: 1px solid #e6eaf0;
+  border-radius: 12px;
+}
+footer {
+  padding: 28px 7%;
+  font-size: 12px;
+  color: #77869a;
+}
+.page-section {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 44px 5%;
+}
+.page-title {
+  font-size: 34px;
+}
+.panel {
+  padding: 26px;
+  background: white;
+  border: 1px solid #e6eaf0;
+  border-radius: 12px;
+  margin: 20px 0;
+}
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+.dealer-grid,
+.booking-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.primary-link {
+  display: inline-block;
+  background: #245fba;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.link-button {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: #245fba;
+  cursor: pointer;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  padding: 9px 15px;
+  border: 1px solid #c9d4e1;
+  border-radius: 6px;
+  color: #245fba;
+  background: white;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 10px 12px;
+  color: #152c47;
+  background: #fff;
+  border: 1px solid #c9d4e1;
+  border-radius: 6px;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid #97b8e6;
+  outline-offset: 1px;
+}
+textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+.auth-panel {
+  max-width: 460px;
+  margin: 55px auto;
+}
+form {
+  margin: 24px 0;
+}
+.muted {
+  color: #687e96;
+  font-size: 13px;
+}
+.notice {
+  font-size: 13px;
+  line-height: 1.9;
+  background: #f0f5fb;
+  padding: 14px;
+  border-radius: 6px;
+}
+.checkbox-label {
+  flex-direction: row;
+  align-items: flex-start;
+}
+.checkbox-label input {
+  width: auto;
+  margin-top: 3px;
+}
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.slot-button {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 8px;
+  padding: 15px;
+}
+.slot-button span {
+  font-size: 12px;
+}
+.slot-button.selected {
+  border-color: #245fba;
+  background: #edf4ff;
+}
+.filters,
+.actions,
+.pagination,
+.model-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+.filters label {
+  margin: 0;
+}
+.filters {
+  margin-bottom: 24px;
+}
+.actions label {
+  margin: 0;
+}
+.pagination {
+  justify-content: center;
+  font-size: 14px;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th,
+td {
+  text-align: left;
+  padding: 16px 12px;
+  border-bottom: 1px solid #e6eaf0;
+  line-height: 1.9;
+  white-space: nowrap;
+}
+th {
+  color: #687e96;
+  font-weight: 500;
+}
+td a {
+  color: #245fba;
+}
+.status-pill {
+  display: inline-block;
+  font-size: 12px;
+  border-radius: 5px;
+  background: #edf3fb;
+  padding: 2px 10px;
+  color: #245fba;
+}
+.history {
+  padding-left: 20px;
+}
+.history li {
+  padding: 10px 0;
+}
+.history li span {
+  margin-left: 16px;
+  color: #687e96;
+  font-size: 13px;
+}
+.history li p {
+  font-size: 14px;
+}
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.metric-grid article {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-size: 13px;
+  color: #687e96;
+}
+.metric-grid strong {
+  font-size: 36px;
+  color: #152c47;
+}
+.resource-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: end;
+}
+.resource-form label {
+  margin-bottom: 0;
+}
+.model-row {
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid #e6eaf0;
+}
+.model-row p {
+  font-size: 13px;
+  color: #687e96;
+}
+.capacity-input {
+  max-width: 90px;
+}
 @media (max-width: 700px) {
-  .site-header { padding: 22px 6%; }
-  .brand span { display: none; }
-  .hero { padding: 48px 6%; }
-  .steps { grid-template-columns: 1fr; gap: 16px; padding: 28px 6%; }
+  .site-header {
+    padding: 22px 6%;
+  }
+  .brand span {
+    display: none;
+  }
+  .hero {
+    padding: 48px 6%;
+  }
+  .steps {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 28px 6%;
+  }
+  .site-header {
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  nav {
+    font-size: 12px;
+    gap: 14px;
+  }
+  .booking-grid,
+  .dealer-grid,
+  .resource-form {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .page-section {
+    padding: 30px 5%;
+  }
+  .panel {
+    padding: 20px;
+  }
+  .auth-panel {
+    margin: 30px 5%;
+  }
+  .section-heading {
+    flex-wrap: wrap;
+  }
 }
