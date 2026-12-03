@@ -1,6 +1,10 @@
 spring:
   application:
     name: test-drive-system
+  config:
+    import: optional:file:./config/application-local.properties
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
   profiles:
     default: dev
   jackson:

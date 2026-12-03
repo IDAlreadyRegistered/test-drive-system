@@ -1,5 +1,13 @@
 # 工程验证记录
 
+## 2026-12-03：M0数据库基础
+
+使用项目独立MySQL8.0.34进程，绑定127.0.0.1:13307，数据位于忽略目录；没有改动机器原有MySQL服务。开发库test_drive与测试库test_drive_test隔离，随机凭据保存在Git忽略的config/application-local.properties，未写入提交。
+
+V1建立8张业务表及2张Spring Session表。DatabaseBootstrapTest使用显式测试库，证明迁移、重复初始化、现有密码/容量/关闭状态保留、CHECK拒绝超售。与骨架测试合计4项，0失败/0错误/0跳过；Java21汇总verify通过。dev打包启动实际迁移并初始化两店演示资源。
+
+审核见[数据库审核](reviews/2026-12-03-database.md)。T004/T005完成，身份与预约功能继续按计划实施。
+
 ## 2026-12-03：T001～T003工程骨架
 
 范围为六模块、前端构建和skeleton装配，尚未实现预约业务、Flyway迁移、数据库Session表或dev演示数据。任务状态和测试范围不得扩大解释为P0完成。
