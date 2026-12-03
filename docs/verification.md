@@ -1,5 +1,13 @@
 # 工程验证记录
 
+## 2026-12-03：后端独立分仓
+
+从15f514f保留原Git历史，将backend父pom与六模块移到根目录；frontend源码迁往独立[test-drive-web](https://github.com/IDAlreadyRegistered/test-drive-web)。按原提交逐项比对Java、POM、配置和迁移内容一致；当前Git清单没有前端源码。历史记录中的backend/frontend路径保留为当时事实，当前构建以根README为准。
+
+实际执行根`scripts/Verify.ps1 -MySql -JdkHome ...`：六模块汇总verify通过，36项0失败/0错误/0跳过。新根目录JAR实际启动8080；独立前端5173通过代理完成门店取数、CSRF登录、预约列表与退出。前端检查在其自身仓库执行，不属于本仓构建。
+
+本仓Java/DDD/单测技能通过quick_validate；原有OCR上游快照的compatibility字段不被本机通用校验器接受，保留其元数据，另行完成YAML、引用及两仓快照/许可证字节比对。新布局的链接、配置解析、凭据排除与源码包分别检查；review见[分仓审核](reviews/2026-12-03-repository-split.md)。本轮没有数据库结构或业务规则变更。
+
 ## 2026-12-03：Override规范补充
 
 在三个仓储实现、两个过滤器及测试MutableClock补齐33处`@Override`，并写入AGENTS及Java开发技能。通过接口/父类声明和编译核对，未改变方法体或业务逻辑。JDK21下执行start汇总`mvn test`，显式隔离MySQL测试库，36项0失败/0错误/0跳过；本轮无前端变更，未重复构建前端。源码包更新为119文件，审核见[Override审核](reviews/2026-12-03-override.md)。

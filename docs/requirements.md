@@ -5,13 +5,15 @@
 项目代号：Test Drive  
 配套文档：[架构设计](architecture.md)
 
+仓库范围：本文保留完整系统业务基线；当前仓库实现后端API与数据一致性，页面和交互由独立[test-drive-web](https://github.com/IDAlreadyRegistered/test-drive-web)负责，两端各有自己的Spec/计划/任务及协作材料。
+
 ## 1. 题目依据与设计范围
 
 原题文件：`C:/Users/52770/Downloads/README.md`。原题提出使用前后端分离框架实现“4S 店预约试驾”，推荐包含用户预约和 4S 店管理后台；技术建议为 Vue 3、Java 21、Spring Boot 3.5.4，持久化自选。邮件截图要求当天 18:00 前交付完整工程，并建议携带 Agent.md、Skills、Spec 等 AI 脚手架材料。
 
 用户进一步明确：题目开放、自由发挥，参考 `D:/code/a-good-day-agent` 的风格与规范，后端采用 COLA 架构，当前先产出需求和架构文档。
 
-**本文后续业务规则均为本方案自行定义，不代表面试官额外要求。** 邮件交付要求作为背景记录，不代表当前已经授权发送邮件或提交工程。当前交付物为需求、架构、[P0 Spec](../specs/001-test-drive/spec.md)、实施计划、任务清单及 [AGENTS.md](../AGENTS.md)；代码、运行结果、打包与演示证据在实施阶段补充。
+**本文后续业务规则均为本方案自行定义，不代表面试官额外要求。** 邮件内容只作题目背景，不代表发送邮件授权。用户后续已要求实施并分仓，当前后端交付入口为根README、[后端Spec](../specs/001-test-drive/spec.md)及[AGENTS.md](../AGENTS.md)，实际运行/打包证据见验证记录。
 
 ## 2. 产品目标
 

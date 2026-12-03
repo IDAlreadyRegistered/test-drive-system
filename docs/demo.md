@@ -1,5 +1,7 @@
 # 本地演示
 
+这是跨仓库联调指南：先按本仓库根README启动后端，再按[test-drive-web](https://github.com/IDAlreadyRegistered/test-drive-web)的README启动独立前端。本仓库没有frontend目录或npm构建步骤。
+
 先按根 README 初始化并启动。演示密码只在本地配置中；不要把密码、Session Cookie 或本地配置加入提交/截图。
 
 1. 访问首页，筛选城市、进入南京门店，选择 I3/X3、未来日期和可约时段。查看不可约时段的原因。
