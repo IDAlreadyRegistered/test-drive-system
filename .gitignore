@@ -1,0 +1,14 @@
+# Local secrets and generated output
+.env
+.env.*
+!.env.example
+config/*local*
+**/target/
+**/node_modules/
+**/dist/
+*.log
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+.artifacts/

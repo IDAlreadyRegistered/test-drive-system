@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: ${APP_DATABASE_URL}
+    username: ${APP_DATABASE_USERNAME}
+    password: ${APP_DATABASE_PASSWORD}
+  session:
+    jdbc:
+      initialize-schema: never
+  flyway:
+    clean-disabled: true
+    fail-on-missing-locations: true
+server:
+  servlet:
+    session:
+      cookie:
+        secure: true

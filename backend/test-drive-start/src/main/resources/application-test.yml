@@ -1,0 +1,12 @@
+# 为后续隔离MySQL集成测试预留；当前装配测试只使用skeleton。
+spring:
+  datasource:
+    url: ${APP_TEST_DATABASE_URL}
+    username: ${APP_TEST_DATABASE_USERNAME}
+    password: ${APP_TEST_DATABASE_PASSWORD}
+  session:
+    jdbc:
+      initialize-schema: never
+  flyway:
+    clean-disabled: true
+    fail-on-missing-locations: true
